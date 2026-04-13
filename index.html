@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robolawn – Robot Lawncare Service</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #22c55e;
+      --green-dark: #16a34a;
+      --green-light: #dcfce7;
+      --dark: #0f172a;
+      --gray: #64748b;
+      --light: #f8fafc;
+      --white: #ffffff;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+      --shadow-lg: 0 20px 60px rgba(0,0,0,0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--dark);
+      background: var(--white);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+    }
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: var(--dark);
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--green);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { width: 22px; height: 22px; fill: white; }
+    .nav-links {
+      display: flex; gap: 28px; list-style: none;
+    }
+    .nav-links a {
+      color: var(--gray);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--dark); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--green);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .btn-large {
+      padding: 16px 32px;
+      font-size: 1.05rem;
+      border-radius: 10px;
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--dark);
+      border: 2px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--green); color: var(--green); }
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 100px 24px 60px;
+      background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 50%, #f0f9ff 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(34,197,94,0.12) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .hero-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-light);
+      color: var(--green-dark);
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .hero-badge span { font-size: 1rem; }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+    h1 .accent { color: var(--green); }
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--gray);
+      margin-bottom: 36px;
+      max-width: 480px;
+    }
+    .hero-cta {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+    }
+    .stat { }
+    .stat-num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--dark);
+    }
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--gray);
+      font-weight: 500;
+    }
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    .robot-card {
+      background: white;
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 380px;
+      position: relative;
+    }
+    .robot-img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+    .robot-svg {
+      width: 160px;
+      height: 160px;
+    }
+    .lawn-lines {
+      position: absolute;
+      bottom: 0;
+      left: 0; right: 0;
+      height: 60px;
+      background: repeating-linear-gradient(
+        90deg,
+        #4ade80 0px, #4ade80 18px,
+        #22c55e 18px, #22c55e 36px
+      );
+      border-radius: 0 0 16px 16px;
+      opacity: 0.6;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-light);
+      color: var(--green-dark);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .robot-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+    .robot-meta {
+      color: var(--gray);
+      font-size: 0.88rem;
+    }
+    .float-badge {
+      position: absolute;
+      background: white;
+      border-radius: 12px;
+      padding: 10px 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: float 3s ease-in-out infinite;
+    }
+    .float-badge.left { left: -40px; top: 40px; animation-delay: 0.5s; }
+    .float-badge.right { right: -40px; bottom: 60px; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @media (max-width: 860px) {
+      .hero-inner { grid-template-columns: 1fr; text-align: center; }
+      .hero-sub { margin-left: auto; margin-right: auto; }
+      .hero-cta { justify-content: center; }
+      .hero-stats { justify-content: center; }
+      .hero-visual { display: none; }
+    }
+
+    /* ── TRUST BAR ── */
+    .trust-bar {
+      background: var(--dark);
+      padding: 20px 24px;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.88rem;
+    }
+    .trust-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .trust-item svg { width: 18px; height: 18px; fill: var(--green); }
+
+    /* ── SECTIONS ── */
+    section { padding: 80px 24px; }
+    .section-inner { max-width: 1100px; margin: 0 auto; }
+    .section-label {
+      color: var(--green);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+    h2 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      color: var(--gray);
+      font-size: 1.05rem;
+      max-width: 540px;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how { background: var(--light); }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 32px;
+      margin-top: 56px;
+    }
+    .step {
+      text-align: center;
+      padding: 32px 24px;
+      background: white;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .step-num {
+      width: 48px; height: 48px;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-weight: 800;
+      font-size: 1.2rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .step h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .step p {
+      color: var(--gray);
+      font-size: 0.92rem;
+    }
+    .step-icon {
+      font-size: 2rem;
+      margin-bottom: 16px;
+    }
+
+    /* ── SERVICES ── */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-top: 56px;
+    }
+    .service-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      transition: all 0.25s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .service-card:hover {
+      border-color: var(--green);
+      box-shadow: var(--shadow);
+      transform: translateY(-3px);
+    }
+    .service-card.featured {
+      border-color: var(--green);
+      background: linear-gradient(135deg, #f0fdf4, #ffffff);
+    }
+    .featured-tag {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: var(--green);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 100px;
+    }
+    .service-icon {
+      width: 52px; height: 52px;
+      background: var(--green-light);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+    .service-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .service-card p {
+      color: var(--gray);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+    .service-price {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 4px;
+    }
+    .service-price span {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--gray);
+    }
+    .service-features {
+      list-style: none;
+      margin: 16px 0 24px;
+    }
+    .service-features li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--gray);
+      padding: 4px 0;
+    }
+    .service-features li::before {
+      content: '✓';
+      color: var(--green);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials { background: var(--light); }
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 56px;
+    }
+    .review {
+      background: white;
+      border-radius: var(--radius);
+      padding: 28px;
+      border: 1px solid var(--border);
+    }
+    .stars { color: #fbbf24; font-size: 1rem; margin-bottom: 14px; }
+    .review-text {
+      color: var(--dark);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+    .reviewer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: white;
+    }
+    .reviewer-name { font-weight: 600; font-size: 0.9rem; }
+    .reviewer-loc { color: var(--gray); font-size: 0.8rem; }
+
+    /* ── BOOKING SECTION ── */
+    #book {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: white;
+      padding: 80px 24px;
+    }
+    .book-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 60px;
+      align-items: start;
+    }
+    .book-left .section-label { color: var(--green); }
+    .book-left h2 { color: white; }
+    .book-left .section-sub { color: rgba(255,255,255,0.6); }
+    .book-perks {
+      list-style: none;
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .book-perks li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255,255,255,0.8);
+      font-size: 0.95rem;
+    }
+    .perk-icon {
+      width: 32px; height: 32px;
+      background: rgba(34,197,94,0.15);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    /* ── FORM ── */
+    .booking-form {
+      background: white;
+      border-radius: 20px;
+      padding: 36px;
+      color: var(--dark);
+    }
+    .form-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      color: var(--dark);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      color: var(--dark);
+      background: var(--white);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.12);
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-group select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+    .submit-btn:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .submit-btn:active { transform: translateY(0); }
+    .form-note {
+      text-align: center;
+      color: var(--gray);
+      font-size: 0.8rem;
+      margin-top: 12px;
+    }
+    @media (max-width: 860px) {
+      .book-inner { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    /* ── SUCCESS STATE ── */
+    .success-state {
+      display: none;
+      text-align: center;
+      padding: 20px 0;
+    }
+    .success-icon {
+      width: 72px; height: 72px;
+      background: var(--green-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 20px;
+    }
+    .success-state h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+    .success-state p { color: var(--gray); font-size: 0.95rem; margin-bottom: 24px; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      color: rgba(255,255,255,0.6);
+      padding: 48px 24px 28px;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: white;
+      font-weight: 800;
+      font-size: 1.2rem;
+      text-decoration: none;
+      margin-bottom: 12px;
+    }
+    .footer-desc { font-size: 0.88rem; max-width: 240px; line-height: 1.6; }
+    .footer-col h4 { color: white; font-size: 0.88rem; font-weight: 600; margin-bottom: 16px; }
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: 10px; }
+    .footer-col a { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.88rem; transition: color 0.2s; }
+    .footer-col a:hover { color: white; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-bottom a { color: rgba(255,255,255,0.5); text-decoration: none; }
+    .footer-bottom a:hover { color: white; }
+
+    /* ── SCROLL ANIMATION ── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a href="#" class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 1 5 5v1h1a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.17A5.001 5.001 0 0 1 14 17.9V19h1a1 1 0 0 1 0 2H9a1 1 0 0 1 0-2h1v-1.1A5.001 5.001 0 0 1 6.17 14H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h1V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v1h6V7a3 3 0 0 0-3-3zm0 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
+        </div>
+        Robolawn
+      </a>
+      <ul class="nav-links">
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#book">Book Now</a></li>
+      </ul>
+      <a href="#book" class="btn btn-primary">Get a Quote</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-badge"><span>🤖</span> AI-Powered Lawn Robots</div>
+        <h1>Your Lawn, <span class="accent">Perfectly Cut.</span> Every Time.</h1>
+        <p class="hero-sub">Robolawn sends autonomous robots to mow, edge, and care for your lawn on your schedule — without you lifting a finger.</p>
+        <div class="hero-cta">
+          <a href="#book" class="btn btn-primary btn-large">📅 Book My First Cut</a>
+          <a href="#how-it-works" class="btn btn-outline btn-large">See How It Works</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-num">5,000+</div>
+            <div class="stat-label">Happy Yards</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">4.9 ★</div>
+            <div class="stat-label">Average Rating</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">100%</div>
+            <div class="stat-label">Satisfaction</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="float-badge left">🌿 Just mowed!</div>
+        <div class="robot-card">
+          <div class="robot-img">
+            <svg class="robot-svg" viewBox="0 0 160 140" xmlns="http://www.w3.org/2000/svg">
+              <!-- Robot body -->
+              <rect x="45" y="30" width="70" height="55" rx="10" fill="#166534"/>
+              <!-- Robot head -->
+              <rect x="55" y="12" width="50" height="26" rx="8" fill="#15803d"/>
+              <!-- Eyes -->
+              <circle cx="70" cy="25" r="7" fill="white"/>
+              <circle cx="90" cy="25" r="7" fill="white"/>
+              <circle cx="72" cy="26" r="4" fill="#22c55e"/>
+              <circle cx="92" cy="26" r="4" fill="#22c55e"/>
+              <circle cx="73" cy="27" r="2" fill="#065f46"/>
+              <circle cx="93" cy="27" r="2" fill="#065f46"/>
+              <!-- Antenna -->
+              <line x1="80" y1="12" x2="80" y2="4" stroke="#4ade80" stroke-width="2"/>
+              <circle cx="80" cy="3" r="3" fill="#4ade80"/>
+              <!-- Body details -->
+              <rect x="58" y="44" width="18" height="12" rx="4" fill="#4ade80" opacity="0.6"/>
+              <rect x="84" y="44" width="18" height="12" rx="4" fill="#4ade80" opacity="0.6"/>
+              <!-- Cutting blade -->
+              <rect x="38" y="82" width="84" height="10" rx="5" fill="#0f4c1a"/>
+              <rect x="30" y="87" width="100" height="6" rx="3" fill="#1a6b2a"/>
+              <!-- Wheels -->
+              <ellipse cx="50" cy="98" rx="18" ry="10" fill="#1a2e1a"/>
+              <ellipse cx="50" cy="98" rx="12" ry="7" fill="#2d4a2d"/>
+              <ellipse cx="110" cy="98" rx="18" ry="10" fill="#1a2e1a"/>
+              <ellipse cx="110" cy="98" rx="12" ry="7" fill="#2d4a2d"/>
+              <!-- Grass clippings effect -->
+              <path d="M45 108 Q50 103 55 108" stroke="#4ade80" stroke-width="2" fill="none"/>
+              <path d="M65 110 Q70 104 75 110" stroke="#4ade80" stroke-width="2" fill="none"/>
+              <path d="M85 108 Q90 103 95 108" stroke="#4ade80" stroke-width="2" fill="none"/>
+            </svg>
+            <div class="lawn-lines"></div>
+          </div>
+          <div class="status-badge">
+            <div class="dot"></div> Robot Active — Mowing Now
+          </div>
+          <div class="robot-name">Robounit #247</div>
+          <div class="robot-meta">ETA: 23 min remaining · 85% complete</div>
+        </div>
+        <div class="float-badge right">⭐ 5-star service</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST BAR -->
+  <div class="trust-bar">
+    <div class="trust-inner">
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Rated #1 Robotic Lawn Service
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+        Fully Insured & Bonded
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Satisfaction Guaranteed
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        5,000+ Yards Served
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Book in Under 2 Minutes
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section class="how" id="how-it-works">
+    <div class="section-inner">
+      <div class="fade-in">
+        <div class="section-label">Simple Process</div>
+        <h2>Lawncare on autopilot in 3 easy steps</h2>
+        <p class="section-sub">No contracts. No hassle. Our robots handle everything — you just enjoy a perfect lawn.</p>
+      </div>
+      <div class="steps">
+        <div class="step fade-in">
+          <div class="step-icon">📍</div>
+          <div class="step-num">1</div>
+          <h3>Enter Your Address</h3>
+          <p>Tell us where you live and the size of your yard. We'll instantly confirm availability in your area.</p>
+        </div>
+        <div class="step fade-in">
+          <div class="step-icon">📅</div>
+          <div class="step-num">2</div>
+          <h3>Pick a Schedule</h3>
+          <p>Choose a one-time cut or set up weekly or bi-weekly visits. Pick times that work for you.</p>
+        </div>
+        <div class="step fade-in">
+          <div class="step-icon">🤖</div>
+          <div class="step-num">3</div>
+          <h3>We Handle the Rest</h3>
+          <p>Our robot arrives, mows your entire lawn precisely, and leaves without you doing a thing.</p>
+        </div>
+        <div class="step fade-in">
+          <div class="step-icon">✨</div>
+          <div class="step-num">4</div>
+          <h3>Enjoy Your Yard</h3>
+          <p>Get a notification when it's done, then go outside and love the results. It's that simple.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="section-inner">
+      <div class="fade-in">
+        <div class="section-label">Our Plans</div>
+        <h2>Simple, transparent pricing</h2>
+        <p class="section-sub">No hidden fees. No contracts. Cancel anytime.</p>
+      </div>
+      <div class="services-grid">
+        <div class="service-card fade-in">
+          <div class="service-icon">✂️</div>
+          <h3>One-Time Cut</h3>
+          <p>Perfect if you just need a quick mow before guests arrive or a special occasion.</p>
+          <div class="service-price">$39 <span>/ visit</span></div>
+          <ul class="service-features">
+            <li>Full lawn mowing</li>
+            <li>Edging included</li>
+            <li>Clippings collected</li>
+            <li>Same-day available</li>
+          </ul>
+          <a href="#book" class="btn btn-outline" style="width:100%;justify-content:center;">Book Now</a>
+        </div>
+        <div class="service-card featured fade-in">
+          <div class="featured-tag">Most Popular</div>
+          <div class="service-icon">🔄</div>
+          <h3>Weekly Plan</h3>
+          <p>Keep your lawn looking pristine all season with a weekly robot visit.</p>
+          <div class="service-price">$29 <span>/ week</span></div>
+          <ul class="service-features">
+            <li>Weekly robot mowing</li>
+            <li>Edging & trimming</li>
+            <li>Seasonal adjustments</li>
+            <li>Priority scheduling</li>
+            <li>Free first visit</li>
+          </ul>
+          <a href="#book" class="btn btn-primary" style="width:100%;justify-content:center;">Get Started Free</a>
+        </div>
+        <div class="service-card fade-in">
+          <div class="service-icon">🌿</div>
+          <h3>Bi-Weekly Plan</h3>
+          <p>A great balance — professional results without the weekly commitment.</p>
+          <div class="service-price">$34 <span>/ visit</span></div>
+          <ul class="service-features">
+            <li>Every 2 weeks</li>
+            <li>Edging included</li>
+            <li>Fertilization tips</li>
+            <li>Flexible scheduling</li>
+          </ul>
+          <a href="#book" class="btn btn-outline" style="width:100%;justify-content:center;">Book Now</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="testimonials" id="reviews">
+    <div class="section-inner">
+      <div class="fade-in">
+        <div class="section-label">Customer Stories</div>
+        <h2>Thousands of happy lawns</h2>
+        <p class="section-sub">Don't take our word for it — hear from real Robolawn customers.</p>
+      </div>
+      <div class="reviews-grid">
+        <div class="review fade-in">
+          <div class="stars">★★★★★</div>
+          <p class="review-text">"I was skeptical at first, but the robot did a better job than my old lawn service for half the price. My yard looks incredible every single week!"</p>
+          <div class="reviewer">
+            <div class="avatar" style="background:#6366f1;">MR</div>
+            <div>
+              <div class="reviewer-name">Marcus R.</div>
+              <div class="reviewer-loc">Austin, TX · Weekly Plan</div>
+            </div>
+          </div>
+        </div>
+        <div class="review fade-in">
+          <div class="stars">★★★★★</div>
+          <p class="review-text">"As a busy mom with three kids, I don't have time to worry about the lawn. Robolawn just handles it. I booked in 2 minutes and never thought about it again."</p>
+          <div class="reviewer">
+            <div class="avatar" style="background:#ec4899;">SL</div>
+            <div>
+              <div class="reviewer-name">Sarah L.</div>
+              <div class="reviewer-loc">Dallas, TX · Bi-Weekly</div>
+            </div>
+          </div>
+        </div>
+        <div class="review fade-in">
+          <div class="stars">★★★★★</div>
+          <p class="review-text">"The app updates are great — I get a notification when the robot arrives and when it's done. My neighbors keep asking who does my lawn. Worth every penny."</p>
+          <div class="reviewer">
+            <div class="avatar" style="background:#f59e0b;">JK</div>
+            <div>
+              <div class="reviewer-name">James K.</div>
+              <div class="reviewer-loc">Houston, TX · Weekly Plan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING -->
+  <section id="book">
+    <div class="book-inner">
+      <div class="book-left fade-in">
+        <div class="section-label">Book Your Service</div>
+        <h2>Get your first cut free</h2>
+        <p class="section-sub">Fill out the form and we'll confirm your booking within minutes. No credit card required to get started.</p>
+        <ul class="book-perks">
+          <li><div class="perk-icon">⚡</div> Instant booking confirmation</li>
+          <li><div class="perk-icon">🤖</div> Robot arrives on your schedule</li>
+          <li><div class="perk-icon">💳</div> No payment until after service</li>
+          <li><div class="perk-icon">🔄</div> Cancel or reschedule anytime</li>
+          <li><div class="perk-icon">🛡️</div> 100% satisfaction guarantee</li>
+        </ul>
+      </div>
+      <div class="fade-in">
+        <div class="booking-form" id="booking-form-wrapper">
+          <div class="form-title">📅 Book Your Appointment</div>
+          <form id="booking-form" onsubmit="handleSubmit(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="fname">First Name *</label>
+                <input type="text" id="fname" placeholder="John" required />
+              </div>
+              <div class="form-group">
+                <label for="lname">Last Name *</label>
+                <input type="text" id="lname" placeholder="Smith" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="email">Email Address *</label>
+              <input type="email" id="email" placeholder="john@example.com" required />
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone Number *</label>
+              <input type="tel" id="phone" placeholder="(555) 000-0000" required />
+            </div>
+            <div class="form-group">
+              <label for="address">Service Address *</label>
+              <input type="text" id="address" placeholder="123 Main St, Austin, TX 78701" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="service">Service Plan *</label>
+                <select id="service" required>
+                  <option value="">Select a plan...</option>
+                  <option value="one-time">One-Time Cut – $39</option>
+                  <option value="weekly">Weekly Plan – $29/wk (1st Free)</option>
+                  <option value="biweekly">Bi-Weekly – $34/visit</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="lawn-size">Lawn Size *</label>
+                <select id="lawn-size" required>
+                  <option value="">Select size...</option>
+                  <option value="small">Small (under ¼ acre)</option>
+                  <option value="medium">Medium (¼ – ½ acre)</option>
+                  <option value="large">Large (½ – 1 acre)</option>
+                  <option value="xlarge">Extra Large (1+ acres)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="date">Preferred Date *</label>
+              <input type="date" id="date" required />
+            </div>
+            <div class="form-group">
+              <label for="time">Preferred Time</label>
+              <select id="time">
+                <option value="">Any time is fine</option>
+                <option value="morning">Morning (8am – 12pm)</option>
+                <option value="afternoon">Afternoon (12pm – 5pm)</option>
+                <option value="evening">Evening (5pm – 7pm)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="notes">Special Instructions</label>
+              <textarea id="notes" placeholder="Gate code, pets in yard, areas to avoid..."></textarea>
+            </div>
+            <button type="submit" class="submit-btn">🤖 Schedule My Robot →</button>
+            <p class="form-note">🔒 Your info is secure. No spam, ever.</p>
+          </form>
+          <div class="success-state" id="success-state">
+            <div class="success-icon">✅</div>
+            <h3>Booking Confirmed!</h3>
+            <p id="success-message">We've received your request and will send a confirmation to your email shortly. Get ready for a perfect lawn!</p>
+            <a href="#" onclick="resetForm()" class="btn btn-primary">Book Another Service</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <a href="#" class="footer-logo">
+            <div class="logo-icon" style="width:30px;height:30px;">
+              <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:white"><path d="M12 2a5 5 0 0 1 5 5v1h1a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.17A5.001 5.001 0 0 1 14 17.9V19h1a1 1 0 0 1 0 2H9a1 1 0 0 1 0-2h1v-1.1A5.001 5.001 0 0 1 6.17 14H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h1V7a5 5 0 0 1 5-5z"/></svg>
+            </div>
+            Robolawn
+          </a>
+          <p class="footer-desc">Autonomous robot lawncare that keeps your yard perfect, every time. Serving the greater Texas area.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Services</h4>
+          <ul>
+            <li><a href="#book">One-Time Cut</a></li>
+            <li><a href="#book">Weekly Plan</a></li>
+            <li><a href="#book">Bi-Weekly Plan</a></li>
+            <li><a href="#book">Commercial</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">How It Works</a></li>
+            <li><a href="#">Reviews</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="mailto:hello@robolawn.com">hello@robolawn.com</a></li>
+            <li><a href="tel:+15555550100">(555) 555-0100</a></li>
+            <li><a href="#">Live Chat</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Robolawn. All rights reserved.</span>
+        <div style="display:flex;gap:20px;">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Set minimum date to today
+    const dateInput = document.getElementById('date');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+    dateInput.value = today;
+
+    // Scroll fade-in animation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(el => {
+        if (el.isIntersecting) {
+          el.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // Phone number formatting
+    document.getElementById('phone').addEventListener('input', function (e) {
+      let val = e.target.value.replace(/\D/g, '').substring(0, 10);
+      if (val.length >= 6) val = '(' + val.substring(0,3) + ') ' + val.substring(3,6) + '-' + val.substring(6);
+      else if (val.length >= 3) val = '(' + val.substring(0,3) + ') ' + val.substring(3);
+      e.target.value = val;
+    });
+
+    // Form submission
+    function handleSubmit(e) {
+      e.preventDefault();
+      const fname = document.getElementById('fname').value;
+      const email = document.getElementById('email').value;
+      const service = document.getElementById('service').options[document.getElementById('service').selectedIndex].text;
+      const date = new Date(document.getElementById('date').value + 'T12:00:00');
+      const dateStr = date.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+      document.getElementById('success-message').textContent =
+        `Hey ${fname}! We'll send your confirmation to ${email}. Your ${service} is scheduled for ${dateStr}. Get ready for a perfect lawn! 🌿`;
+
+      document.getElementById('booking-form').style.display = 'none';
+      document.getElementById('success-state').style.display = 'block';
+
+      // Scroll to confirmation
+      document.getElementById('booking-form-wrapper').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetForm() {
+      document.getElementById('booking-form').reset();
+      document.getElementById('booking-form').style.display = 'block';
+      document.getElementById('success-state').style.display = 'none';
+      dateInput.value = today;
+    }
+  </script>
+
+</body>
+</html>
