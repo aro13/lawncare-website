@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Service – Robolawn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #22c55e;
+      --green-dark: #16a34a;
+      --green-light: #dcfce7;
+      --dark: #0f172a;
+      --gray: #64748b;
+      --light: #f8fafc;
+      --white: #ffffff;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--dark);
+      background: var(--light);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+    }
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: var(--dark);
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--green);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { width: 22px; height: 22px; fill: white; }
+    .back-link {
+      color: var(--gray);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--dark); }
+
+    /* PAGE HEADER */
+    .page-header {
+      background: linear-gradient(135deg, #0f172a, #1e3a2e);
+      color: white;
+      padding: 56px 24px 48px;
+      text-align: center;
+    }
+    .page-header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .page-header p {
+      color: rgba(255,255,255,0.65);
+      font-size: 1.05rem;
+    }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34,197,94,0.15);
+      color: #4ade80;
+      border: 1px solid rgba(34,197,94,0.3);
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    /* STEP INDICATOR */
+    .steps-bar {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+    }
+    .steps-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      padding: 20px 0;
+      gap: 0;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      position: relative;
+    }
+    .step-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: calc(50% + 20px);
+      right: calc(-50% + 20px);
+      top: 50%;
+      height: 2px;
+      background: var(--border);
+      z-index: 0;
+    }
+    .step-item.active:not(:last-child)::after,
+    .step-item.done:not(:last-child)::after {
+      background: var(--green);
+    }
+    .step-circle {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      z-index: 1;
+      background: var(--border);
+      color: var(--gray);
+      border: 2px solid var(--border);
+      transition: all 0.3s;
+    }
+    .step-item.active .step-circle {
+      background: var(--green);
+      color: white;
+      border-color: var(--green);
+    }
+    .step-item.done .step-circle {
+      background: var(--green-light);
+      color: var(--green-dark);
+      border-color: var(--green);
+    }
+    .step-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gray);
+    }
+    .step-item.active .step-label { color: var(--dark); }
+    @media (max-width: 560px) { .step-label { display: none; } }
+
+    /* MAIN LAYOUT */
+    .main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 32px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .main { grid-template-columns: 1fr; }
+      .sidebar { order: -1; }
+    }
+
+    /* FORM CARD */
+    .form-card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .form-section {
+      padding: 28px 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-section:last-of-type { border-bottom: none; }
+    .form-section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .form-section-title .icon {
+      width: 30px; height: 30px;
+      background: var(--green-light);
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.95rem;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-group label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.93rem;
+      color: var(--dark);
+      background: white;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.12);
+    }
+    .form-group textarea { resize: vertical; min-height: 90px; }
+    .form-group select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    /* PLAN SELECTOR */
+    .plan-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+    .plan-option {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .plan-option:hover { border-color: var(--green); }
+    .plan-option.selected {
+      border-color: var(--green);
+      background: var(--green-light);
+    }
+    .plan-option input[type="radio"] {
+      width: 18px; height: 18px;
+      accent-color: var(--green);
+      flex-shrink: 0;
+    }
+    .plan-info { flex: 1; }
+    .plan-name { font-weight: 700; font-size: 0.95rem; }
+    .plan-desc { color: var(--gray); font-size: 0.82rem; margin-top: 2px; }
+    .plan-price {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--dark);
+      text-align: right;
+    }
+    .plan-price small { display: block; font-size: 0.72rem; font-weight: 400; color: var(--gray); }
+    .plan-badge {
+      position: absolute;
+      top: -10px; right: 16px;
+      background: var(--green);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 100px;
+    }
+
+    /* DATE GRID */
+    .date-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .date-day-label {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--gray);
+      padding-bottom: 4px;
+    }
+    .date-cell {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.15s;
+      color: var(--dark);
+    }
+    .date-cell:hover:not(.disabled):not(.empty) { border-color: var(--green); background: var(--green-light); }
+    .date-cell.selected { background: var(--green); color: white; border-color: var(--green); font-weight: 700; }
+    .date-cell.today { border-color: var(--green); color: var(--green-dark); font-weight: 700; }
+    .date-cell.disabled { color: #cbd5e1; cursor: default; }
+    .date-cell.empty { cursor: default; }
+    .month-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .month-nav button {
+      width: 32px; height: 32px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      background: white;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+    }
+    .month-nav button:hover { border-color: var(--green); background: var(--green-light); }
+    .month-title { font-weight: 700; font-size: 0.95rem; }
+
+    /* TIME SLOTS */
+    .time-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .time-slot {
+      padding: 10px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--dark);
+    }
+    .time-slot:hover { border-color: var(--green); background: var(--green-light); }
+    .time-slot.selected { background: var(--green); color: white; border-color: var(--green); }
+    .time-slot.unavailable { color: #cbd5e1; cursor: default; text-decoration: line-through; }
+
+    /* SUBMIT */
+    .form-footer {
+      padding: 24px 32px;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .submit-btn:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .form-note {
+      text-align: center;
+      color: var(--gray);
+      font-size: 0.8rem;
+      margin-top: 12px;
+    }
+
+    /* SIDEBAR */
+    .sidebar { position: sticky; top: 24px; }
+    .summary-card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    .summary-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 16px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .summary-row:last-of-type { border-bottom: none; }
+    .summary-label { color: var(--gray); }
+    .summary-value { font-weight: 600; color: var(--dark); }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0 0;
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-top: 4px;
+    }
+    .total-amount { color: var(--green-dark); font-size: 1.2rem; }
+
+    .trust-card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 20px 24px;
+    }
+    .trust-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .trust-item:last-child { border-bottom: none; }
+    .trust-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .trust-text strong { display: block; font-size: 0.85rem; margin-bottom: 2px; }
+    .trust-text span { color: var(--gray); font-size: 0.8rem; }
+
+    /* SUCCESS */
+    .success-page {
+      display: none;
+      max-width: 560px;
+      margin: 60px auto;
+      text-align: center;
+      padding: 0 24px;
+    }
+    .success-circle {
+      width: 90px; height: 90px;
+      background: var(--green-light);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem;
+      margin: 0 auto 24px;
+    }
+    .success-page h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 12px; }
+    .success-page p { color: var(--gray); font-size: 1rem; margin-bottom: 32px; line-height: 1.7; }
+    .success-details {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      text-align: left;
+    }
+    .success-details .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .success-details .row:last-child { border-bottom: none; }
+    .success-details .row span:first-child { color: var(--gray); }
+    .success-details .row span:last-child { font-weight: 600; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--green); color: white; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-outline { background: transparent; color: var(--dark); border: 1.5px solid var(--border); }
+    .btn-outline:hover { border-color: var(--green); color: var(--green-dark); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 1 5 5v1h1a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.17A5.001 5.001 0 0 1 14 17.9V19h1a1 1 0 0 1 0 2H9a1 1 0 0 1 0-2h1v-1.1A5.001 5.001 0 0 1 6.17 14H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h1V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v1h6V7a3 3 0 0 0-3-3zm0 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
+        </div>
+        Robolawn
+      </a>
+      <a href="index.html" class="back-link">← Back to home</a>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="header-badge">🤖 Robots standing by in your area</div>
+    <h1>Book Your Service</h1>
+    <p>Takes less than 2 minutes. No credit card required.</p>
+  </div>
+
+  <!-- STEPS BAR -->
+  <div class="steps-bar">
+    <div class="steps-inner">
+      <div class="step-item active" id="step-1">
+        <div class="step-circle">1</div>
+        <div class="step-label">Your Info</div>
+      </div>
+      <div class="step-item" id="step-2">
+        <div class="step-circle">2</div>
+        <div class="step-label">Choose Plan</div>
+      </div>
+      <div class="step-item" id="step-3">
+        <div class="step-circle">3</div>
+        <div class="step-label">Pick Date</div>
+      </div>
+      <div class="step-item" id="step-4">
+        <div class="step-circle">4</div>
+        <div class="step-label">Confirm</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS PAGE -->
+  <div class="success-page" id="success-page">
+    <div class="success-circle">🎉</div>
+    <h2>You're all set!</h2>
+    <p id="success-msg">Your booking is confirmed. We'll send a confirmation email shortly with your robot's arrival details.</p>
+    <div class="success-details" id="success-details"></div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a href="index.html" class="btn btn-primary">← Back to Home</a>
+      <a href="booking.html" class="btn btn-outline" onclick="location.reload();return false;">Book Another</a>
+    </div>
+  </div>
+
+  <!-- MAIN BOOKING LAYOUT -->
+  <div class="main" id="booking-main">
+
+    <!-- FORM -->
+    <div>
+      <form id="booking-form" onsubmit="handleSubmit(event)">
+
+        <!-- SECTION 1: Contact Info -->
+        <div class="form-card" style="margin-bottom:20px;">
+          <div class="form-section">
+            <div class="form-section-title"><span class="icon">👤</span> Your Information</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="fname">First Name *</label>
+                <input type="text" id="fname" placeholder="John" required />
+              </div>
+              <div class="form-group">
+                <label for="lname">Last Name *</label>
+                <input type="text" id="lname" placeholder="Smith" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="email">Email Address *</label>
+              <input type="email" id="email" placeholder="john@example.com" required oninput="updateSummary()" />
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone Number *</label>
+              <input type="tel" id="phone" placeholder="(555) 000-0000" required />
+            </div>
+          </div>
+
+          <!-- SECTION 2: Address -->
+          <div class="form-section">
+            <div class="form-section-title"><span class="icon">📍</span> Service Address</div>
+            <div class="form-group">
+              <label for="address">Street Address *</label>
+              <input type="text" id="address" placeholder="123 Main Street" required oninput="updateSummary()" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="city">City *</label>
+                <input type="text" id="city" placeholder="Austin" required />
+              </div>
+              <div class="form-group">
+                <label for="zip">ZIP Code *</label>
+                <input type="text" id="zip" placeholder="78701" required maxlength="5" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="lawn-size">Lawn Size *</label>
+              <select id="lawn-size" required onchange="updateSummary()">
+                <option value="">Select size...</option>
+                <option value="small">Small – Under ¼ acre</option>
+                <option value="medium">Medium – ¼ to ½ acre</option>
+                <option value="large">Large – ½ to 1 acre</option>
+                <option value="xlarge">Extra Large – 1+ acres</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="notes">Gate Code / Special Instructions</label>
+              <textarea id="notes" placeholder="Gate code, areas to avoid, pets in yard..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: Plan -->
+        <div class="form-card" style="margin-bottom:20px;">
+          <div class="form-section">
+            <div class="form-section-title"><span class="icon">🌿</span> Choose Your Plan</div>
+            <div class="plan-options">
+              <label class="plan-option" onclick="selectPlan(this, 'Weekly', '$29/wk', 29)">
+                <div class="plan-badge">Most Popular</div>
+                <input type="radio" name="plan" value="weekly" required />
+                <div class="plan-info">
+                  <div class="plan-name">Weekly Plan</div>
+                  <div class="plan-desc">Mowed every 7 days · First visit free</div>
+                </div>
+                <div class="plan-price">$29<small>/ week</small></div>
+              </label>
+              <label class="plan-option" onclick="selectPlan(this, 'Bi-Weekly', '$34/visit', 34)">
+                <input type="radio" name="plan" value="biweekly" required />
+                <div class="plan-info">
+                  <div class="plan-name">Bi-Weekly Plan</div>
+                  <div class="plan-desc">Mowed every 2 weeks · Flexible scheduling</div>
+                </div>
+                <div class="plan-price">$34<small>/ visit</small></div>
+              </label>
+              <label class="plan-option" onclick="selectPlan(this, 'One-Time Cut', '$39', 39)">
+                <input type="radio" name="plan" value="one-time" required />
+                <div class="plan-info">
+                  <div class="plan-name">One-Time Cut</div>
+                  <div class="plan-desc">Single visit · Same-day available</div>
+                </div>
+                <div class="plan-price">$39<small>one time</small></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 4: Date & Time -->
+        <div class="form-card" style="margin-bottom:20px;">
+          <div class="form-section">
+            <div class="form-section-title"><span class="icon">📅</span> Pick a Date</div>
+            <div class="month-nav">
+              <button type="button" onclick="changeMonth(-1)">‹</button>
+              <div class="month-title" id="month-title"></div>
+              <button type="button" onclick="changeMonth(1)">›</button>
+            </div>
+            <div class="date-grid" id="date-grid"></div>
+            <input type="hidden" id="selected-date" required />
+          </div>
+          <div class="form-section">
+            <div class="form-section-title"><span class="icon">🕐</span> Pick a Time</div>
+            <div class="time-slots" id="time-slots">
+              <div class="time-slot" onclick="selectTime(this, '8:00 AM')">8:00 AM</div>
+              <div class="time-slot" onclick="selectTime(this, '9:00 AM')">9:00 AM</div>
+              <div class="time-slot" onclick="selectTime(this, '10:00 AM')">10:00 AM</div>
+              <div class="time-slot" onclick="selectTime(this, '11:00 AM')">11:00 AM</div>
+              <div class="time-slot unavailable">12:00 PM</div>
+              <div class="time-slot" onclick="selectTime(this, '1:00 PM')">1:00 PM</div>
+              <div class="time-slot" onclick="selectTime(this, '2:00 PM')">2:00 PM</div>
+              <div class="time-slot" onclick="selectTime(this, '3:00 PM')">3:00 PM</div>
+              <div class="time-slot unavailable">4:00 PM</div>
+              <div class="time-slot" onclick="selectTime(this, '5:00 PM')">5:00 PM</div>
+              <div class="time-slot" onclick="selectTime(this, '6:00 PM')">6:00 PM</div>
+              <div class="time-slot unavailable">7:00 PM</div>
+            </div>
+            <input type="hidden" id="selected-time" required />
+          </div>
+        </div>
+
+        <!-- SUBMIT -->
+        <div class="form-card">
+          <div class="form-footer">
+            <button type="submit" class="submit-btn">🤖 Confirm My Booking →</button>
+            <p class="form-note">🔒 Secure & private. No payment until after service.</p>
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="summary-card">
+        <div class="summary-title">Booking Summary</div>
+        <div class="summary-row">
+          <span class="summary-label">Service</span>
+          <span class="summary-value" id="sum-plan">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Address</span>
+          <span class="summary-value" id="sum-address" style="text-align:right;max-width:160px;font-size:0.82rem;">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Lawn Size</span>
+          <span class="summary-value" id="sum-size">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Date</span>
+          <span class="summary-value" id="sum-date">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Time</span>
+          <span class="summary-value" id="sum-time">—</span>
+        </div>
+        <div class="summary-total">
+          <span>Total Due</span>
+          <span class="total-amount" id="sum-total">—</span>
+        </div>
+      </div>
+
+      <div class="trust-card">
+        <div class="trust-item">
+          <div class="trust-icon">✅</div>
+          <div class="trust-text">
+            <strong>Free First Visit</strong>
+            <span>Weekly plan members get their first mow at no charge.</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">🔄</div>
+          <div class="trust-text">
+            <strong>Cancel Anytime</strong>
+            <span>No contracts, no cancellation fees. Ever.</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">🛡️</div>
+          <div class="trust-text">
+            <strong>Satisfaction Guarantee</strong>
+            <span>Not happy? We'll come back and fix it for free.</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">💳</div>
+          <div class="trust-text">
+            <strong>Pay After Service</strong>
+            <span>No charge until your lawn is done and you're happy.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ── Calendar ──
+    let currentDate = new Date();
+    let selectedDateObj = null;
+    let selectedTimeStr = null;
+    let selectedPlanName = null;
+    let selectedPlanPrice = null;
+
+    function renderCalendar() {
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+      const title = currentDate.toLocaleString('default', { month: 'long', year: 'numeric' });
+      document.getElementById('month-title').textContent = title;
+
+      const grid = document.getElementById('date-grid');
+      const days = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+      const today = new Date(); today.setHours(0,0,0,0);
+
+      let html = days.map(d => `<div class="date-day-label">${d}</div>`).join('');
+      const firstDay = new Date(year, month, 1).getDay();
+      for (let i = 0; i < firstDay; i++) html += `<div class="date-cell empty"></div>`;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(year, month, d);
+        const isPast = date < today;
+        const isToday = date.getTime() === today.getTime();
+        const isSel = selectedDateObj && date.getTime() === selectedDateObj.getTime();
+        let cls = 'date-cell';
+        if (isPast) cls += ' disabled';
+        else if (isSel) cls += ' selected';
+        else if (isToday) cls += ' today';
+        const onclick = isPast ? '' : `onclick="selectDate(${year},${month},${d})"`;
+        html += `<div class="${cls}" ${onclick}>${d}</div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function changeMonth(dir) {
+      currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + dir, 1);
+      renderCalendar();
+    }
+
+    function selectDate(y, m, d) {
+      selectedDateObj = new Date(y, m, d);
+      document.getElementById('selected-date').value = selectedDateObj.toISOString().split('T')[0];
+      renderCalendar();
+      const str = selectedDateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      document.getElementById('sum-date').textContent = str;
+      updateSteps();
+    }
+
+    function selectTime(el, time) {
+      document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedTimeStr = time;
+      document.getElementById('selected-time').value = time;
+      document.getElementById('sum-time').textContent = time;
+      updateSteps();
+    }
+
+    function selectPlan(el, name, priceLabel, price) {
+      document.querySelectorAll('.plan-option').forEach(p => p.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedPlanName = name;
+      selectedPlanPrice = price;
+      document.getElementById('sum-plan').textContent = name;
+      document.getElementById('sum-total').textContent = name === 'Weekly' ? 'FREE (1st visit)' : priceLabel;
+      updateSteps();
+    }
+
+    function updateSummary() {
+      const addr = document.getElementById('address').value;
+      if (addr) document.getElementById('sum-address').textContent = addr;
+      const sizeEl = document.getElementById('lawn-size');
+      if (sizeEl.value) {
+        const sizes = { small: 'Small', medium: 'Medium', large: 'Large', xlarge: 'Extra Large' };
+        document.getElementById('sum-size').textContent = sizes[sizeEl.value] || '—';
+      }
+    }
+
+    function updateSteps() {
+      const fname = document.getElementById('fname').value;
+      const addr = document.getElementById('address').value;
+      if (fname && addr) {
+        document.getElementById('step-1').classList.add('done');
+        document.getElementById('step-2').classList.add('active');
+      }
+      if (selectedPlanName) {
+        document.getElementById('step-2').classList.add('done');
+        document.getElementById('step-3').classList.add('active');
+      }
+      if (selectedDateObj && selectedTimeStr) {
+        document.getElementById('step-3').classList.add('done');
+        document.getElementById('step-4').classList.add('active');
+      }
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      if (!document.getElementById('selected-date').value) { alert('Please select a date.'); return; }
+      if (!document.getElementById('selected-time').value) { alert('Please select a time slot.'); return; }
+      if (!document.querySelector('input[name="plan"]:checked')) { alert('Please choose a service plan.'); return; }
+
+      const fname = document.getElementById('fname').value;
+      const lname = document.getElementById('lname').value;
+      const email = document.getElementById('email').value;
+      const address = document.getElementById('address').value;
+      const city = document.getElementById('city').value;
+      const dateStr = selectedDateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+      document.getElementById('success-details').innerHTML = `
+        <div class="row"><span>Name</span><span>${fname} ${lname}</span></div>
+        <div class="row"><span>Email</span><span>${email}</span></div>
+        <div class="row"><span>Address</span><span>${address}, ${city}</span></div>
+        <div class="row"><span>Plan</span><span>${selectedPlanName}</span></div>
+        <div class="row"><span>Date & Time</span><span>${dateStr} at ${selectedTimeStr}</span></div>
+        <div class="row"><span>Total</span><span style="color:var(--green-dark);font-weight:800;">${selectedPlanName === 'Weekly' ? 'FREE (1st visit)' : '$' + selectedPlanPrice}</span></div>
+      `;
+
+      document.getElementById('success-msg').textContent =
+        `Your booking is confirmed, ${fname}! We'll send details to ${email}. Your robot is scheduled for ${dateStr} at ${selectedTimeStr}.`;
+
+      document.getElementById('booking-main').style.display = 'none';
+      document.getElementById('success-page').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Phone formatting
+    document.getElementById('phone').addEventListener('input', function(e) {
+      let v = e.target.value.replace(/\D/g,'').substring(0,10);
+      if (v.length >= 6) v = '('+v.substring(0,3)+') '+v.substring(3,6)+'-'+v.substring(6);
+      else if (v.length >= 3) v = '('+v.substring(0,3)+') '+v.substring(3);
+      e.target.value = v;
+    });
+
+    // ZIP only numbers
+    document.getElementById('zip').addEventListener('input', function(e) {
+      e.target.value = e.target.value.replace(/\D/g,'').substring(0,5);
+    });
+
+    // Init
+    renderCalendar();
+  </script>
+
+</body>
+</html>
